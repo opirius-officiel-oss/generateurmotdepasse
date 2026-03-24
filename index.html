@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Generator Pro</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.container {
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 20px;
+    width: 350px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 15px;
+}
+
+.options {
+    margin-bottom: 15px;
+}
+
+.options label {
+    display: block;
+    margin: 5px 0;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #3b82f6;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2563eb;
+}
+
+.result {
+    margin-top: 20px;
+    background: #0f172a;
+    padding: 10px;
+    border-radius: 10px;
+    word-break: break-all;
+}
+
+.strength {
+    margin-top: 10px;
+    height: 8px;
+    border-radius: 5px;
+    background: gray;
+}
+
+.copy {
+    margin-top: 10px;
+    background: #10b981;
+}
+
+.copy:hover {
+    background: #059669;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🔐 Password Generator</h1>
+
+    <input type="number" id="length" value="12" min="4">
+
+    <div class="options">
+        <label><input type="checkbox" id="upper" checked> Majuscules</label>
+        <label><input type="checkbox" id="lower" checked> Minuscules</label>
+        <label><input type="checkbox" id="numbers" checked> Chiffres</label>
+        <label><input type="checkbox" id="symbols" checked> Symboles</label>
+    </div>
+
+    <button onclick="generate()">Générer</button>
+
+    <div class="result" id="result"></div>
+
+    <div class="strength" id="strength"></div>
+
+    <button class="copy" onclick="copyPassword()">Copier</button>
+</div>
+
+<script>
+function generate() {
+    let length = document.getElementById("length").value;
+
+    let chars = "";
+    if (document.getElementById("upper").checked) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    if (document.getElementById("lower").checked) chars += "abcdefghijklmnopqrstuvwxyz";
+    if (document.getElementById("numbers").checked) chars += "0123456789";
+    if (document.getElementById("symbols").checked) chars += "!@#$%^&*()_+";
+
+    if (chars === "") {
+        alert("Choisis au moins une option !");
+        return;
+    }
+
+    let password = "";
+    for (let i = 0; i < length; i++) {
+        password += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+
+    document.getElementById("result").textContent = password;
+    checkStrength(password);
+}
+
+function copyPassword() {
+    let text = document.getElementById("result").textContent;
+    navigator.clipboard.writeText(text);
+    alert("✅ Copié !");
+}
+
+function checkStrength(password) {
+    let strength = 0;
+
+    if (password.length >= 8) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+    let bar = document.getElementById("strength");
+
+    if (strength <= 1) {
+        bar.style.background = "red";
+    } else if (strength == 2) {
+        bar.style.background = "orange";
+    } else if (strength == 3) {
+        bar.style.background = "yellow";
+    } else {
+        bar.style.background = "green";
+    }
+}
+</script>
+
+</body>
+</html>
